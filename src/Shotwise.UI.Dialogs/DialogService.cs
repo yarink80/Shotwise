@@ -121,14 +121,33 @@ public sealed partial class DialogService : IDialogService, IShareUi
     }
     public Task<CreateGifResult?> ShowCreateGif(CreateGifRequest r)
     {
-        var w = new FormWindow("CreateGif"); w.Body.Width = 520; var preset = w.Enum("Preset", GifPreset.ScreenVideo);
-        w.Body.Children.Add(DialogVisuals.Choices(preset, "Icon.Gif.Regular", true));
+        var w = new FormWindow("CreateGif"); w.Body.Width = 468; var preset = w.Enum("Preset", GifPreset.ScreenVideo);
+        w.Body.Children.Add(DialogVisuals.Choices(preset, "Icon.Gif.Regular", true, cardWidth: 220, cardHeight: 58));
         w.Heading("Dimensions");
         var d = new Dimensions(w, new Size2(r.Info.Width, r.Info.Height), 96, showDpi: false, units: new[] { "px", "%" }); d.Aspect.IsChecked = false; d.Width.Text = "1280"; d.Height.Text = "720";
+        d.Aspect.MaxWidth = 220; d.Aspect.HorizontalAlignment = HorizontalAlignment.Left;
         var fps = new TextBox { Text = "5", MinHeight = 28 }; var dither = FormWindow.MakeCombo(Enum.GetValues<GifDitherMode>(), GifDitherMode.FloydSteinberg);
         w.Group(FormWindow.Labelled("Fps", fps), FormWindow.Labelled("DitherMode", dither));
-        var loop = w.Check("Loop", true); var fade = w.Check("FadeToBlack", false);
-        var selection = w.Check("UseSelection", r.Selection is not null); selection.IsEnabled = r.Selection is not null;
+        // Keep the boolean switches tight: each sits in half the width (switch next to its label, not pushed to the far edge),
+        // and they pair up two-to-a-row so the dialog does not stretch down the screen.
+        ToggleSwitchRow Toggle(string key, bool value, bool enabled = true)
+        {
+            var caption = Texts.Get(key);
+            var t = new ToggleSwitchRow { IsChecked = value, Content = caption, IsEnabled = enabled, Margin = new Thickness(0, 4, 0, 4), MaxWidth = 220, HorizontalAlignment = HorizontalAlignment.Left };
+            System.Windows.Automation.AutomationProperties.SetName(t, caption); return t;
+        }
+        void TwoUp(FrameworkElement a, FrameworkElement? b)
+        {
+            var g = new Grid();
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            System.Windows.Controls.Grid.SetColumn(a, 0); g.Children.Add(a);
+            if (b is not null) { b.Margin = new Thickness(12, b.Margin.Top, 0, b.Margin.Bottom); System.Windows.Controls.Grid.SetColumn(b, 1); g.Children.Add(b); }
+            w.Body.Children.Add(g);
+        }
+        var loop = Toggle("Loop", true); var fade = Toggle("FadeToBlack", false);
+        var selection = Toggle("UseSelection", r.Selection is not null, r.Selection is not null);
+        TwoUp(loop, fade); TwoUp(selection, null);
         var path = w.Text("OutputPath", r.SuggestedOutputPath);
         w.InlineAction("Browse", () => { var dialog = new Microsoft.Win32.SaveFileDialog { FileName = Path.GetFileName(path.Text), Filter = "GIF|*.gif", AddExtension = true, DefaultExt = ".gif" }; if (dialog.ShowDialog(w) == true) path.Text = dialog.FileName; return Task.CompletedTask; });
         var warning = new TextBlock { TextWrapping = TextWrapping.Wrap }; w.Body.Children.Add(warning);

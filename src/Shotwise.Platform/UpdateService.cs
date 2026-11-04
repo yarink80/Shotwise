@@ -199,7 +199,9 @@ public sealed class UpdateService : IUpdateService, IDisposable
     internal async Task RunScheduledOnceAsync(CancellationToken ct)
     {
         if (!Supported || !PolicyAllows()) return;
-        if (Status.State is UpdateState.Checking or UpdateState.Downloading or UpdateState.ReadyToRestart or UpdateState.AwaitingConsent) return;
+        // Keep polling even while a package is staged (ReadyToRestart): a newer release should supersede the staged one so the
+        // user lands on the latest, rather than applying staged builds one version per restart. Only an in-flight operation skips.
+        if (Status.State is UpdateState.Checking or UpdateState.Downloading or UpdateState.AwaitingConsent) return;
         var prefs = _settings.Current.Updates;
         switch (UpdatePolicy.DecideScheduled(prefs, _clock.GetUtcNow(), _askedThisSession))
         {
@@ -265,10 +267,11 @@ public sealed class UpdateService : IUpdateService, IDisposable
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (Status is { State: UpdateState.ReadyToRestart, Update: { } ready }) return ready;   // restart first; then look further
+            // Always query the feed, even when a package is already staged (ReadyToRestart): the feed returns its latest release,
+            // and if that is newer than what we have staged we download it instead, so the user jumps straight to the newest build.
             var ch = channel ?? _settings.Current.Updates.Channel;
             var before = Status;
-            Set(s => s with { State = UpdateState.Checking, Channel = ch, Message = null, Offline = false, Progress = 0, Update = null, Scheduled = scheduled });
+            Set(s => s with { State = UpdateState.Checking, Channel = ch, Message = null, Offline = false, Progress = 0, Scheduled = scheduled });
             UpdateInfo? found;
             try { found = await _engine.CheckAsync(UpdatePolicy.IncludePrereleases(ch), ct).ConfigureAwait(false); }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -280,23 +283,53 @@ public sealed class UpdateService : IUpdateService, IDisposable
             {
                 var offline = !_network.IsOnline;
                 _log.LogWarning(e, "Updater: check failed ({Source})", _engine.SourceDescription);
-                Set(s => s with { State = UpdateState.Failed, Offline = offline, Message = offline ? OfflineMessage : "Could not reach the update server: " + e.Message });
+                // A package downloaded in an earlier check is still valid when the feed is briefly unreachable: keep offering it.
+                if (StagedUpdate() is { } staged)
+                    Set(s => s with { State = UpdateState.ReadyToRestart, Offline = offline, Message = null, Update = staged, Progress = 100 });
+                else
+                    Set(s => s with { State = UpdateState.Failed, Offline = offline, Message = offline ? OfflineMessage : "Could not reach the update server: " + e.Message });
                 return null;
             }
             var now = _clock.GetUtcNow();
             _settings.Update(v => v.Updates.LastCheck = now);
+            var staged2 = StagedUpdate();
+
             if (found is null || !UpdatePolicy.IsNewer(found.Version, _engine.CurrentVersion))
             {
+                // Nothing newer than the installed version. If a package is still staged (e.g. the feed yanked a newer one), offer it.
+                if (staged2 is { } staged)
+                {
+                    _log.LogInformation("Updater: {Version} is downloaded and ready; the feed has nothing newer", staged.Version);
+                    Set(s => s with { State = UpdateState.ReadyToRestart, LastCheck = now, Update = staged, Progress = 100 });
+                    return staged;
+                }
                 _log.LogInformation("Updater: up to date ({Version}, {Channel})", _engine.CurrentVersion, ch);
                 Set(s => s with { State = UpdateState.UpToDate, LastCheck = now, Update = null });
                 return null;
             }
-            _log.LogInformation("Updater: {Version} available ({Channel}, {Size:N0} bytes)", found.Version, ch, found.SizeBytes);
-            Set(s => s with { State = UpdateState.Available, LastCheck = now, Update = found });
+
+            // The feed offers something newer than the installed version.
+            if (staged2 is { } current2 && !UpdatePolicy.IsNewer(found.Version, current2.Version))
+            {
+                // The staged package already is the latest (or newer than the feed's pick): just offer the restart, no re-download.
+                _log.LogInformation("Updater: the latest release ({Version}) is already downloaded; ready to restart", current2.Version);
+                Set(s => s with { State = UpdateState.ReadyToRestart, LastCheck = now, Update = current2, Progress = 100 });
+                return current2;
+            }
+
+            if (staged2 is { } older) _log.LogInformation("Updater: {Version} supersedes the staged {Staged}; it will be downloaded", found.Version, older.Version);
+            else _log.LogInformation("Updater: {Version} available ({Channel}, {Size:N0} bytes)", found.Version, ch, found.SizeBytes);
+            Set(s => s with { State = UpdateState.Available, LastCheck = now, Update = found, Progress = 0 });
             return found;
         }
         finally { _gate.Release(); }
     }
+
+    /// <summary>A package downloaded and waiting to be applied (newer than the installed version) as an <see cref="UpdateInfo"/>, or null.</summary>
+    private UpdateInfo? StagedUpdate()
+        => SafePending() is { } pending && UpdatePolicy.IsNewer(pending, _engine.CurrentVersion)
+            ? new UpdateInfo(pending, null, 0, UpdatePolicy.ChannelOf(pending) == UpdateChannel.Beta)
+            : null;
 
     public async Task<bool> DownloadAsync(IProgress<double>? progress, CancellationToken ct)
     {

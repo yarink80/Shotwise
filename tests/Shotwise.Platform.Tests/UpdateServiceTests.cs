@@ -381,6 +381,53 @@ public sealed class UpdateServiceTests : IDisposable
         Assert.Equal(UpdateState.Idle, stale.Service.Status.State);
     }
 
+    [Fact] public async Task ANewerFeedReleaseSupersedesAStagedUpdate()
+    {
+        var r = Create(engine: e => e.Offer = Release("0.9.2"));
+        await r.Service.RunScheduledOnceAsync(default);
+        Assert.Equal(UpdateState.ReadyToRestart, r.Service.Status.State);
+        Assert.Equal("0.9.2", r.Service.Status.Update!.Version);
+        Assert.Equal("0.9.2", r.Engine.PendingVersion);
+        Assert.Equal(1, r.Engine.Downloads);
+
+        // 0.9.3 appears while 0.9.2 is staged. The next due check must jump straight to 0.9.3, not apply 0.9.2 first.
+        r.Engine.Offer = Release("0.9.3");
+        r.Clock.Now = Now.AddDays(2);
+        await r.Service.RunScheduledOnceAsync(default);
+        Assert.Equal(2, r.Engine.Checks);
+        Assert.Equal(2, r.Engine.Downloads);
+        Assert.Equal(UpdateState.ReadyToRestart, r.Service.Status.State);
+        Assert.Equal("0.9.3", r.Service.Status.Update!.Version);
+        Assert.Equal("0.9.3", r.Engine.PendingVersion);
+    }
+
+    [Fact] public async Task AlreadyStagedLatestIsNotDownloadedAgainOnRecheck()
+    {
+        var r = Create(engine: e => e.Offer = Release("0.9.2"));
+        await r.Service.RunScheduledOnceAsync(default);
+        Assert.Equal(1, r.Engine.Downloads);
+        // The feed still offers the version that is already staged: re-check, but do not download it again.
+        r.Clock.Now = Now.AddDays(2);
+        await r.Service.RunScheduledOnceAsync(default);
+        Assert.Equal(2, r.Engine.Checks);
+        Assert.Equal(1, r.Engine.Downloads);
+        Assert.Equal(UpdateState.ReadyToRestart, r.Service.Status.State);
+        Assert.Equal("0.9.2", r.Service.Status.Update!.Version);
+    }
+
+    [Fact] public async Task StagedUpdateSurvivesAFeedErrorOnRecheck()
+    {
+        var r = Create(engine: e => e.Offer = Release("0.9.2"));
+        await r.Service.RunScheduledOnceAsync(default);
+        Assert.Equal(UpdateState.ReadyToRestart, r.Service.Status.State);
+        // A later check can't reach the feed; the already-downloaded package stays offered rather than reverting to Failed.
+        r.Engine.CheckError = new HttpRequestException("503 service unavailable");
+        r.Clock.Now = Now.AddDays(2);
+        await r.Service.RunScheduledOnceAsync(default);
+        Assert.Equal(UpdateState.ReadyToRestart, r.Service.Status.State);
+        Assert.Equal("0.9.2", r.Service.Status.Update!.Version);
+    }
+
     [Fact] public async Task SchedulerRunsAfterStartupDelay()
     {
         var r = Create(engine: e => e.Offer = Release());

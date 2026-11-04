@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://github.com/yarink80/Shotwise/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/yarink80/Shotwise?include_prereleases&label=release&color=5B4CF5"></a>
   <a href="https://github.com/yarink80/Shotwise/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/yarink80/Shotwise/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-5B4CF5"></a>
+  <a href="LICENSE"><img alt="Source-available licence" src="https://img.shields.io/badge/licence-source--available-5B4CF5"></a>
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white">
   <a href="https://github.com/yarink80/Shotwise/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/yarink80/Shotwise/total?color=FF4D5E"></a>
@@ -52,7 +52,7 @@
 - **Clean it up with on-device AI.** Smart Redact hides e-mails, phone numbers, cards and faces; Grab Text copies text out of any pixel; Smart Move and Simplify restyle UI screenshots. Nothing leaves your PC.
 - **Record, trim, share.** H.264 MP4 with microphone, system audio and webcam; trim and cut; export a GIF; send to a file, the clipboard, an e-mail or your own cloud accounts.
 - **Light on your machine.** A single process that sits in the tray with about 190 MB working set and no background services.
-- **Yours.** MIT licensed, no account, no telemetry by default, no ads.
+- **Yours.** Source-available, no account, no telemetry by default, no ads.
 
 ## Features
 
@@ -409,6 +409,15 @@ Shotwise stands on great open-source work. Every third-party component and its l
 - Libraries are MIT, Apache-2.0 or BSD licensed. PDFsharp is pinned to 6.2.4, its last MIT release.
 - Optional AI models are not bundled. They are downloaded on demand under their own licences (YuNet: MIT, LaMa: Apache-2.0), which are shown before download.
 
-## License
+## License and terms
 
-Shotwise is released under the [MIT License](LICENSE). Copyright (c) 2026 Yarin (yarink80).
+Shotwise is released under the [Shotwise Source-Available License](LICENSE). Copyright (c) 2026 Yarin
+(yarink80). You may view the source and install and run official builds for personal, non-commercial
+use, and share the unmodified installer with family and friends. Reverse engineering the compiled app,
+circumventing its protections, redistributing modified copies, and commercial use are not permitted
+without a separate license. Using the app also means accepting the [Terms of Service](TERMS.md) and the
+[Acceptable Use Policy](docs/ACCEPTABLE-USE.md).
+
+Third-party components keep their own licenses (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
+Releases before 0.9.4 were published under the MIT License; copies obtained then remain under the MIT
+License, and the source-available license applies from 0.9.4 onward.

@@ -1,21 +1,80 @@
-MIT License
+Shotwise Source-Available License, Version 1.0
+Copyright (c) 2026 Yarin (yarink80). All rights reserved.
 
-Copyright (c) 2026 Yarin (yarink80)
+This license governs use of the Shotwise software and its accompanying source code,
+assets, and documentation (together, the "Software"). By downloading, installing,
+copying, running, or viewing the Software you agree to this license. If you do not
+agree, do not use the Software.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. DEFINITIONS
+   "You" means the individual or entity exercising rights under this license.
+   "Official Build" means a Shotwise binary released by the copyright holder through the
+   official distribution channels (the GitHub Releases of the yarink80/Shotwise
+   repository and the in-app updater).
+   "Technical Protection Measure" means any feature of the Software intended to protect
+   it, verify its integrity or the authenticity of an update, control access, or deter
+   tampering, injection, or analysis.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. GRANT OF RIGHTS
+   Subject to your continuous compliance with this license, the copyright holder grants
+   you a personal, non-exclusive, non-transferable, revocable license to:
+   (a) view the published source code for the purposes of reference, evaluation,
+       interoperability analysis permitted by applicable law, and personal study; and
+   (b) download, install, and run Official Builds on devices you own or control, for your
+       own personal, non-commercial use, and share Official Builds, unmodified and with
+       this license intact, with family and friends for their personal use.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. RESTRICTIONS
+   Except to the extent this restriction is prohibited by applicable law, and except
+   where expressly permitted in Section 2, You must NOT:
+   (a) reverse engineer, decompile, disassemble, or otherwise attempt to derive the
+       source code, algorithms, or internal design of any Official Build or of any
+       component of the Software distributed only in compiled form;
+   (b) circumvent, disable, bypass, remove, or defeat any Technical Protection Measure,
+       or create or distribute tools whose purpose is to do so;
+   (c) modify, adapt, translate, or create derivative works of the Software and
+       distribute, publish, or make them available to any third party;
+   (d) redistribute, sublicense, sell, rent, lease, host as a service, or otherwise make
+       the Software available to third parties, except for the limited personal sharing
+       of unmodified Official Builds permitted in Section 2(b);
+   (e) use the Software, in whole or in part, for a commercial product or service, or in
+       a commercial organization's operations, without a separate written commercial
+       license from the copyright holder;
+   (f) remove, obscure, or alter any copyright, trademark, license, or attribution notice;
+       or
+   (g) use the "Shotwise" name, logo, or branding except to refer accurately to the
+       unmodified Software.
+
+4. RESERVATION OF RIGHTS
+   All rights not expressly granted in Section 2 are reserved by the copyright holder.
+   No rights are granted by implication, estoppel, or otherwise.
+
+5. THIRD-PARTY COMPONENTS
+   The Software incorporates third-party open-source components, each licensed under its
+   own terms. Those components remain governed solely by their respective licenses,
+   which are listed in THIRD-PARTY-NOTICES.md and reproduced in the licenses/ directory.
+   Nothing in this license restricts rights you have under those third-party licenses
+   with respect to those components.
+
+6. PRIOR RELEASES UNDER THE MIT LICENSE
+   Versions of the Software distributed before 2026-11-04 were released under the MIT
+   License. Copies you obtained under the MIT License remain governed by the MIT License;
+   this Source-Available License applies to the Software from version 0.9.4 onward and to
+   any copy you obtain under it.
+
+7. TERMINATION
+   This license terminates automatically if you breach any of its terms. On termination
+   you must stop using the Software and destroy all copies in your possession. Sections
+   3, 4, 8, and 9 survive termination.
+
+8. DISCLAIMER OF WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+9. LIMITATION OF LIABILITY
+   IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF,
+   OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+For commercial licensing or any use beyond the grant above, contact the copyright holder.

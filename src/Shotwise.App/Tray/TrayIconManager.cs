@@ -134,9 +134,8 @@ public sealed class TrayIconManager : IDisposable
             icon.MenuActivation = PopupActivationMode.RightClick;
             icon.NoLeftClickDelay = true;
             icon.LeftClickCommand = new RelayCommand(() => OnOpenEditor(this, new RoutedEventArgs()));
-            var current = _recording ? _recordingIcon ?? _normalIcon : _normalIcon;
-            if (current is not null) icon.Icon = current;
             _icon = icon;
+            ApplyTrayImage();
             UpdateHotkeyTexts();
             icon.ForceCreate(enablesEfficiencyMode: false);
             return icon.IsCreated;
@@ -212,11 +211,30 @@ public sealed class TrayIconManager : IDisposable
     {
         if (sender is not CaptureCoordinator c) return;
         _recording = c.IsRecording;
-        if (_icon is null) return;
-        var next = _recording ? _recordingIcon : _normalIcon;
-        if (next is not null) _icon.Icon = next;
+        ApplyTrayImage();
         UpdateHotkeyTexts();
     }));
+
+    /// <summary>
+    /// Sets the tray image for the current recording state, reloading the cached <see cref="System.Drawing.Icon"/> if it comes
+    /// back disposed. H.NotifyIcon disposes the icon it is showing when a new one replaces it, so a cached icon can be disposed
+    /// out from under us on the next start/stop toggle; assigning it then threw an unhandled <see cref="ObjectDisposedException"/>
+    /// right after a recording finished — the capture had succeeded, but the user saw a "Something went wrong" dialog.
+    /// </summary>
+    private void ApplyTrayImage()
+    {
+        if (_icon is null) return;
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var icon = _recording ? _recordingIcon ??= LoadIcon(recording: true) : _normalIcon ??= LoadIcon(recording: false);
+            if (icon is null) return;
+            try { _icon.Icon = icon; return; }
+            catch (ObjectDisposedException)
+            {
+                if (_recording) _recordingIcon = LoadIcon(recording: true); else _normalIcon = LoadIcon(recording: false);
+            }
+        }
+    }
 
     private void OnHotkeysChanged(object? sender, EventArgs e) => Application.Current?.Dispatcher.BeginInvoke(new Action(UpdateHotkeyTexts));
 

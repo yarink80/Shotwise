@@ -41,4 +41,6 @@ the editor UI.
 Shotwise ships in English. Resource stubs exist for German, Spanish, French, Japanese and Brazilian Portuguese; translated
 `.resx` files are very welcome.
 
-By contributing you agree that your contribution is licensed under the [MIT License](LICENSE).
+By contributing you agree that your contribution is licensed under the [Shotwise Source-Available
+License](LICENSE) and that you grant the maintainer the right to distribute it as part of Shotwise,
+including in official binary builds.

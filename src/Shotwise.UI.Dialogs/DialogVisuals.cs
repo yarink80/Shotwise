@@ -15,7 +15,7 @@ internal static class DialogVisuals
     }
 
     // The original selector remains the source of truth, including its validation and change events.
-    public static FrameworkElement Choices(ComboBox selector, string icon, bool descriptions = false)
+    public static FrameworkElement Choices(ComboBox selector, string icon, bool descriptions = false, double cardWidth = 244, double cardHeight = 68)
     {
         selector.Visibility = Visibility.Collapsed;
         var panel = new WrapPanel { Margin = new Thickness(0, 4, 0, 12) };
@@ -31,7 +31,7 @@ internal static class DialogVisuals
                 var description = value.ToString() switch { "ScreenVideo" => "Clear text · 5 fps", "HighMotion" => "Smooth motion · 15 fps", "Custom" => "Your own settings", _ => "Compact file · 3 fps" };
                 stack.Children.Add(new TextBlock { Text = description, FontSize = 11, Margin = new Thickness(0, 4, 0, 0) }); content = stack;
             }
-            var button = new NavItem { Content = content, Icon = icon, GroupName = group, Margin = new Thickness(0, 0, 8, 8), Width = descriptions ? 244 : double.NaN, Height = descriptions ? 68 : 36, MinHeight = descriptions ? 68 : 36 };
+            var button = new NavItem { Content = content, Icon = icon, GroupName = group, Margin = new Thickness(0, 0, 8, 8), Width = descriptions ? cardWidth : double.NaN, Height = descriptions ? cardHeight : 36, MinHeight = descriptions ? cardHeight : 36 };
             button.SetResourceReference(FrameworkElement.StyleProperty, "Shotwise.NavListItem");
             button.Checked += (_, _) => selector.SelectedItem = value;
             panel.Children.Add(button); buttons.Add((value, button));
