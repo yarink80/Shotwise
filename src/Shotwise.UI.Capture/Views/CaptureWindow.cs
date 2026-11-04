@@ -214,6 +214,26 @@ public sealed partial class CaptureWindow : Wpf.Ui.Controls.FluentWindow
         BuildPresetHeaderOnly();
     }
 
+    /// <summary>
+    /// A change to the live capture-behaviour switches shown next to the Capture button (Preview in editor, Clipboard, Cursor,
+    /// recording options, delay): apply it to the working copy and persist it to the preset right away. Unlike the preset-editor
+    /// fields, these take effect immediately so that every capture trigger honours them — the in-window Capture button runs this
+    /// window's working copy, but the global capture hotkey and preset hotkeys run the <em>stored</em> preset. Without persisting,
+    /// unchecking "Preview in editor" only stopped the in-window button from opening the editor, not a hotkey capture.
+    /// </summary>
+    private void LiveChanged(bool rebuildRows = false)
+    {
+        Changed(rebuildRows: rebuildRows);
+        _ = PersistWorkingAsync();
+    }
+
+    private async Task PersistWorkingAsync()
+    {
+        try { await _m.SaveLiveBehaviourAsync(); }
+        catch (Exception ex) { _log?.LogError(ex, "Saving capture settings failed"); }
+        UpdateModifiedBar();
+    }
+
     // ------------------------------------------------------------------ mode rail
 
     private UIElement BuildModeRail()
@@ -249,13 +269,13 @@ public sealed partial class CaptureWindow : Wpf.Ui.Controls.FluentWindow
         var p = _m.Working;
         bool video = p.Mode == CaptureMode.Video;
         var ro = p.Recording;
-        void Rec(RecordingOptions n) { p.Recording = n; Changed(); }
+        void Rec(RecordingOptions n) { p.Recording = n; LiveChanged(); }
 
         if (!video)
         {
-            _rows.Children.Add(Ui.Switch(CS.Get("Chip_PreviewEditor"), p.PreviewInEditor, v => { p.PreviewInEditor = v; Changed(); }, "Icon.Editor.Color"));
-            _rows.Children.Add(Ui.Switch(CS.Get("Chip_Clipboard"), p.CopyToClipboard, v => { p.CopyToClipboard = v; Changed(); }, "Icon.Copy.Regular"));
-            _rows.Children.Add(Ui.Switch(CS.Get("Chip_Cursor"), p.IncludeCursor, v => { p.IncludeCursor = v; Changed(); }, "Icon.Tool.Cursor.Color"));
+            _rows.Children.Add(Ui.Switch(CS.Get("Chip_PreviewEditor"), p.PreviewInEditor, v => { p.PreviewInEditor = v; LiveChanged(); }, "Icon.Editor.Color"));
+            _rows.Children.Add(Ui.Switch(CS.Get("Chip_Clipboard"), p.CopyToClipboard, v => { p.CopyToClipboard = v; LiveChanged(); }, "Icon.Copy.Regular"));
+            _rows.Children.Add(Ui.Switch(CS.Get("Chip_Cursor"), p.IncludeCursor, v => { p.IncludeCursor = v; LiveChanged(); }, "Icon.Tool.Cursor.Color"));
         }
         else
         {
@@ -263,7 +283,7 @@ public sealed partial class CaptureWindow : Wpf.Ui.Controls.FluentWindow
             _rows.Children.Add(MicRow(p, ro, Rec));
             _rows.Children.Add(Ui.Switch(CS.Get("Chip_SystemAudio"), ro.RecordSystemAudio, v => Rec(ro with { RecordSystemAudio = v }), "Icon.Speaker.Regular"));
             _rows.Children.Add(WebcamRow(p, ro, Rec));
-            _rows.Children.Add(Ui.Switch(CS.Get("Chip_PreviewEditor"), p.PreviewInEditor, v => { p.PreviewInEditor = v; Changed(); }, "Icon.Editor.Color"));
+            _rows.Children.Add(Ui.Switch(CS.Get("Chip_PreviewEditor"), p.PreviewInEditor, v => { p.PreviewInEditor = v; LiveChanged(); }, "Icon.Editor.Color"));
         }
         _rows.Children.Add(DelayRow());
         foreach (var r in _rows.Children.OfType<ToggleSwitchRow>()) { r.MinHeight = 34; r.Padding = new Thickness(8, 4, 8, 4); }
@@ -274,7 +294,7 @@ public sealed partial class CaptureWindow : Wpf.Ui.Controls.FluentWindow
         var row = Ui.Switch(CS.Get("Chip_Microphone"), ro.RecordMicrophone, v => rec(ro with { RecordMicrophone = v }), "Icon.Mic.Color");
         var mics = _sp.GetService<IAudioDeviceService>()?.Microphones() ?? Array.Empty<DeviceInfo>();
         if (mics.Count > 0)
-            row.Trailing = DeviceChips.Create(mics, ro.MicrophoneId, CS.Get("Ready_SystemDefault"), id => { p.Recording = p.Recording with { MicrophoneId = id }; Changed(); }, includeSystemDefault: true, maxWidth: 84);
+            row.Trailing = DeviceChips.Create(mics, ro.MicrophoneId, CS.Get("Ready_SystemDefault"), id => { p.Recording = p.Recording with { MicrophoneId = id }; LiveChanged(); }, includeSystemDefault: true, maxWidth: 84);
         return row;
     }
 
@@ -283,7 +303,7 @@ public sealed partial class CaptureWindow : Wpf.Ui.Controls.FluentWindow
         var row = Ui.Switch(CS.Get("Chip_Webcam"), ro.Webcam, v => rec(ro with { Webcam = v }), "Icon.Webcam.Regular");
         var cams = _sp.GetService<IAudioDeviceService>()?.Webcams() ?? Array.Empty<DeviceInfo>();
         if (cams.Count > 0)
-            row.Trailing = DeviceChips.Create(cams, ro.WebcamId, CS.Get("Ready_SystemDefault"), id => { p.Recording = p.Recording with { WebcamId = id }; Changed(); }, includeSystemDefault: true, maxWidth: 84);
+            row.Trailing = DeviceChips.Create(cams, ro.WebcamId, CS.Get("Ready_SystemDefault"), id => { p.Recording = p.Recording with { WebcamId = id }; LiveChanged(); }, includeSystemDefault: true, maxWidth: 84);
         return row;
     }
 
@@ -295,10 +315,10 @@ public sealed partial class CaptureWindow : Wpf.Ui.Controls.FluentWindow
         var row = Ui.Switch(CS.Get("CW_Delay"), on, v =>
         {
             p.Timing = p.Timing with { DelaySeconds = v ? Math.Max(1, _lastDelay) : null };
-            Changed(rebuildRows: true);
+            LiveChanged(rebuildRows: true);
         }, "Icon.Timer.Regular");
         Button? chip = null;
-        chip = Ui.ChipButton(TimingChipText(p.Timing), () => ShowFlyout(chip!, BuildTimingPanel(), () => Changed(rebuildRows: true)), CS.Get("Timing_Title"), 110);
+        chip = Ui.ChipButton(TimingChipText(p.Timing), () => ShowFlyout(chip!, BuildTimingPanel(), () => LiveChanged(rebuildRows: true)), CS.Get("Timing_Title"), 110);
         row.Trailing = chip;
         return row;
     }

@@ -78,6 +78,24 @@ public sealed class CaptureWindowModel
         _baseline = Snapshot(Working);
     }
 
+    /// <summary>
+    /// Persists only the live capture-behaviour fields (Preview in editor, Clipboard, Cursor, recording options, timing) from the
+    /// working copy onto the stored preset, so every capture trigger — the in-window button, the global capture hotkey and preset
+    /// hotkeys, which all run the stored preset — honours them immediately. Other unsaved edits (mode, selection, effects, outputs)
+    /// stay draft: the stored preset keeps its values for them and <see cref="IsModified"/> still reports those as changed.
+    /// </summary>
+    public async Task SaveLiveBehaviourAsync()
+    {
+        var stored = (_repo.Find(Working.Id) ?? Working).Clone();
+        stored.PreviewInEditor = Working.PreviewInEditor;
+        stored.CopyToClipboard = Working.CopyToClipboard;
+        stored.IncludeCursor = Working.IncludeCursor;
+        stored.Recording = Working.Recording;
+        stored.Timing = Working.Timing;
+        await _repo.SaveAsync(stored);
+        _baseline = Snapshot(stored);
+    }
+
     /// <summary>Stores the working copy as a new preset and makes it active.</summary>
     public async Task<CapturePreset> SaveCurrentAsAsync(string name, string? groupId = null)
     {

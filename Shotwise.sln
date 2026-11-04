@@ -55,6 +55,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shotwise.Vision.Tests", "te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shotwise.Platform.Tests", "tests\Shotwise.Platform.Tests\Shotwise.Platform.Tests.csproj", "{503CE7A3-AFEB-426B-B2A5-67C22B46123A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shotwise.UI.Capture.Tests", "tests\Shotwise.UI.Capture.Tests\Shotwise.UI.Capture.Tests.csproj", "{97379829-78B9-4C03-AB51-6C07D5B236FD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -160,6 +162,10 @@ Global
 		{503CE7A3-AFEB-426B-B2A5-67C22B46123A}.Debug|Any CPU.Build.0 = Debug|x64
 		{503CE7A3-AFEB-426B-B2A5-67C22B46123A}.Release|Any CPU.ActiveCfg = Release|x64
 		{503CE7A3-AFEB-426B-B2A5-67C22B46123A}.Release|Any CPU.Build.0 = Release|x64
+		{97379829-78B9-4C03-AB51-6C07D5B236FD}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{97379829-78B9-4C03-AB51-6C07D5B236FD}.Debug|Any CPU.Build.0 = Debug|x64
+		{97379829-78B9-4C03-AB51-6C07D5B236FD}.Release|Any CPU.ActiveCfg = Release|x64
+		{97379829-78B9-4C03-AB51-6C07D5B236FD}.Release|Any CPU.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{F20E7BE4-CB94-4460-A6DA-0EC329C3571B} = {E890A0F2-410A-4970-BA91-529CA0CEC46B}
@@ -186,5 +192,6 @@ Global
 		{B71CB0F8-D8D3-4DC6-87B1-5BE96ECAEA3E} = {27D332D9-D115-4BF9-B326-1A374CDBED0C}
 		{E8A61D5F-A00E-4FB9-88DD-2099A5AEF078} = {27D332D9-D115-4BF9-B326-1A374CDBED0C}
 		{503CE7A3-AFEB-426B-B2A5-67C22B46123A} = {27D332D9-D115-4BF9-B326-1A374CDBED0C}
+		{97379829-78B9-4C03-AB51-6C07D5B236FD} = {27D332D9-D115-4BF9-B326-1A374CDBED0C}
 	EndGlobalSection
 EndGlobal

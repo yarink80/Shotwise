@@ -7,6 +7,12 @@ Shotwise updates itself — you'll see **"Shotwise 0.9.4 is ready — Restart no
 
 ## Fixed
 
+- **"Preview in editor" (and the other capture switches) now take effect everywhere.** Turning off *Preview
+  in editor* next to the Capture button used to apply only when you pressed that button — a capture started
+  from the global PrintScreen hotkey or a preset hotkey still opened the editor, because those run the saved
+  preset and the switch was never saved. The capture-behavior switches (Preview in editor, Clipboard, Cursor,
+  recording options, delay) now save immediately, so every way of starting a capture honors them and the
+  setting sticks across restarts.
 - **Video capture no longer reports "Something went wrong."** Recordings were saving correctly, but a
   bug in the tray icon could throw right after a recording finished and pop up an error dialog, which
   made capture look like it had failed intermittently. The tray icon now reloads its image safely, so
