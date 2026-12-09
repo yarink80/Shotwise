@@ -65,6 +65,7 @@
 
   <!-- Errors (key = Error_ + ErrorCode name) -->
   <data name="Error_Unknown" xml:space="preserve"><value>Something went wrong.</value></data>
+  <data name="Error_RenderFailure" xml:space="preserve"><value>Windows lost the graphics connection Shotwise draws with (usually after a graphics driver reset). Please close Shotwise from the tray icon and start it again. If this keeps happening, restart your PC or update your graphics driver.</value></data>
   <data name="Error_Cancelled" xml:space="preserve"><value>The operation was cancelled.</value></data>
   <data name="Error_InvalidArgument" xml:space="preserve"><value>An invalid value was supplied.</value></data>
   <data name="Error_NotSupported" xml:space="preserve"><value>This operation is not supported.</value></data>

@@ -19,6 +19,8 @@ public static class Program
     {
         // Installer hooks first (Velopack): "--veloapp-*" invocations register/unregister the shell integration and exit here.
         InstallHooks.Configure(args).Run();
+        // A self-restart after a lost render channel passes "--wait-for-pid=N": let the old process finish exiting first.
+        args = RenderFailureRecovery.ConsumeWaitSwitch(args);
         // Explicit AppUserModelID before any window, tray icon or toast: taskbar grouping, toasts and the Start menu shortcut share it.
         Shotwise.Platform.ProcessIdentity.Apply();
         // Hidden, opt-in integration smoke mode (P3 C2): "--smoke [--smoke-out=<dir>] [--smoke-screenshots=<dir>]".

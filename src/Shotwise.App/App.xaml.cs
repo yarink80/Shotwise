@@ -41,6 +41,8 @@ public partial class App : Application
 
     public IServiceProvider Services => _host.Services;
 
+    private int _renderFailureShown;
+
     private System.Threading.Timer? _smokeWatchdog;
     private Smoke.SmokeRunner? _smokeRunner;
 
@@ -193,6 +195,23 @@ public partial class App : Application
     {
         _log.LogError(e.Exception, "Unhandled UI exception");
         if (_smoke is not null) { e.Handled = true; return; }   // never block a smoke run on a message box
+        if (RenderFailureRecovery.IsRenderChannelFailure(e.Exception))
+        {
+            // The GPU/DWM render channel is gone for this process and cannot be repaired: restart instead of
+            // showing a dialog per failed window message (which left the app unusable).
+            e.Handled = true;
+            if (RenderFailureRecovery.TryStartReplacement(_log, DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime))
+            {
+                try { Shutdown(0); } catch (InvalidOperationException) { /* already shutting down */ }
+                // A graceful shutdown can itself stall on the dead render thread: force the exit after a grace period.
+                _ = Task.Delay(TimeSpan.FromSeconds(10)).ContinueWith(_ => Environment.Exit(0), TaskScheduler.Default);
+            }
+            else if (Interlocked.Exchange(ref _renderFailureShown, 1) == 0)
+            {
+                MessageBox.Show(Localizer.Get("Error_RenderFailure"), Localizer.Get("App_Name"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            return;
+        }
         var code = e.Exception is ShotwiseException se ? se.Code : ErrorCode.Unknown;
         MessageBox.Show(Localizer.ErrorMessage(code), Localizer.Get("App_Name"), MessageBoxButton.OK, code == ErrorCode.Unknown ? MessageBoxImage.Error : MessageBoxImage.Warning);
         e.Handled = true;
